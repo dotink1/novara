@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novara Drive</title>
+<meta name="claude:search" content="A cinematic car rental website for a fictional premium rental company. Studio photos of twelve cars float as cards in 3D: a wave-shaped ribbon that sweeps behind the headline and unwinds into a fleet grid as you scroll, then a rotating sphere, then streaks of light behind the booking form. Similar to award-winning agency sites built with Three.js and GSAP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#07080b;--ink:#f2f4f7;--dim:#9aa1ad;--line:rgba(242,244,247,.12);--acc:#8fd0ff;--disp:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--disp);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:88px 88px;opacity:.35;mask-image:radial-gradient(70% 60% at 50% 45%,#000,transparent)}
+a{color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.no-gl #gl{display:none}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:30px;padding:18px clamp(18px,4vw,48px);background:linear-gradient(rgba(7,8,11,.85),rgba(7,8,11,0))}
+.logo{font:800 19px/1 var(--disp);font-stretch:125%;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:8px;border-radius:4px;background:var(--acc);box-shadow:0 0 16px var(--acc)}
+nav ul{display:flex;gap:28px;list-style:none;margin:0 auto;padding:0}
+nav ul a{text-decoration:none;font-size:14px;color:var(--dim);transition:color .3s}
+nav ul a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-decoration:none;font:600 15px/1 var(--disp);color:var(--ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--ink);color:#07080b;border-color:var(--ink)}
+.btn.main:hover{background:var(--acc);border-color:var(--acc);box-shadow:0 0 30px rgba(143,208,255,.45)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;font:500 12px/1 var(--mono);color:var(--dim);background:rgba(7,8,11,.5)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+
+main{position:relative;z-index:2}
+section{position:relative;min-height:100vh;padding:clamp(90px,13vh,140px) clamp(18px,5vw,80px);display:flex;flex-direction:column;align-items:center;text-align:center}
+h1,h2{font-family:var(--disp);font-weight:700;font-stretch:112%;letter-spacing:-.035em;margin:0;line-height:.98}
+h1{font-size:clamp(46px,8.2vw,124px);max-width:11ch}
+h2{font-size:clamp(36px,5.6vw,84px);max-width:13ch}
+.glow{color:var(--acc);text-shadow:0 0 28px rgba(143,208,255,.55),0 0 70px rgba(143,208,255,.25)}
+.lead{font-size:clamp(16px,1.3vw,19px);color:var(--dim);max-width:46ch;margin:24px auto 0}
+.line{display:block;overflow:hidden;padding-bottom:.06em}
+.line>span{display:inline-block}
+.line.open{overflow:visible}
+@media (prefers-reduced-motion:reduce){.line{overflow:visible}}
+
+#hero{justify-content:center}
+#hero .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
+#hero .tag{margin-bottom:26px}
+.corner{position:absolute;bottom:28px;font:500 12px/1.5 var(--mono);color:var(--dim)}
+.corner.l{left:clamp(18px,4vw,48px);text-align:left;max-width:30ch}.corner.r{right:clamp(18px,4vw,48px)}
+
+#fleet{justify-content:flex-start;min-height:115vh}
+#fleet .hint{font:500 12px/1 var(--mono);color:var(--dim);margin-top:14px}
+#how{justify-content:center;min-height:150vh}
+#how .sticky{position:sticky;top:22vh}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:980px;margin:clamp(220px,40vh,360px) auto 0;text-align:left}
+.step{padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(7,8,11,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.step small{font:500 12px/1 var(--mono);color:var(--acc)}
+.step h3{font:700 22px/1.15 var(--disp);margin:12px 0 8px}
+.step p{margin:0;color:var(--dim);font-size:15px}
+
+#rates{justify-content:center}
+.rates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;max-width:1180px;margin-top:48px;text-align:left}
+.rate{padding:26px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.rate h3{font:700 20px/1.1 var(--disp);margin:0}
+.rate b{display:block;font:700 46px/1 var(--disp);font-stretch:112%;letter-spacing:-.03em;margin:22px 0 4px}
+.rate b small{font-size:15px;font-weight:500;color:var(--dim);letter-spacing:0}
+.rate p{margin:0;color:var(--dim);font-size:14px}
+.rate.hot{border-color:rgba(143,208,255,.5);box-shadow:0 0 0 1px rgba(143,208,255,.2),0 20px 60px -20px rgba(143,208,255,.35)}
+.note{color:var(--dim);font:500 12px/1.4 var(--mono);margin-top:18px}
+
+#book{justify-content:center;min-height:110vh}
+.bookwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center;width:100%;max-width:1180px;text-align:left}
+form{padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:22px;background:rgba(7,8,11,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;font:500 12px/1 var(--mono);color:var(--dim)}
+label.full{grid-column:1/-1}
+input,select{width:100%;min-height:48px;padding:0 14px;font:16px var(--disp);color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px}
+select option{color:#111}
+form .btn{grid-column:1/-1;min-height:54px}
+#msg{grid-column:1/-1;margin:0;font-size:14px;color:var(--acc);min-height:1.4em}
+.contact{margin-top:26px;display:grid;gap:10px;font:500 13px/1.4 var(--mono);color:var(--dim)}
+footer{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:26px clamp(18px,4vw,48px);border-top:1px solid var(--line);font:500 12px/1.4 var(--mono);color:var(--dim);background:var(--bg)}
+
+#cur{position:fixed;left:0;top:0;z-index:60;width:34px;height:34px;border-radius:50%;border:1px solid rgba(242,244,247,.5);pointer-events:none;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s,border-color .3s}
+#cur.on{width:64px;height:64px;background:rgba(143,208,255,.12);border-color:var(--acc)}
+@media (pointer:coarse){#cur{display:none}}
+
+@media (max-width:860px){
+  nav ul{display:none}
+  nav .btn{margin-left:auto}
+  .steps,.rates,.bookwrap{grid-template-columns:minmax(0,1fr)}
+  .rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  form{grid-template-columns:minmax(0,1fr)}
+  .corner{display:none}
+  .tag .long{display:none}
+  #how .sticky{top:14vh}
+}
+@media (max-width:480px){.rates{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="cur"></div>
+<nav>
+  <a class="logo" href="#hero"><i></i>NOVARA</a>
+  <ul><li><a href="#fleet">Fleet</a></li><li><a href="#how">How it works</a></li><li><a href="#rates">Rates</a></li><li><a href="#book">Book</a></li></ul>
+  <a class="btn" href="#book">Book a car</a>
+</nav>
+
+<main>
+  <section id="hero">
+    <span class="tag">Premium car rental<span class="long"> · delivered to your door</span></span>
+    <h1 class="split">Drive something <span class="glow">unforgettable.</span></h1>
+    <p class="lead fade">Twelve hand-picked cars, from silent electric to open-top. Book in a minute, the keys arrive where you are.</p>
+    <div class="cta fade"><a class="btn main" href="#book">Book a car</a><a class="btn" href="#fleet">See the fleet</a></div>
+    <p class="corner l">Free delivery in the city. No deposit on electric models.</p>
+    <p class="corner r">Hover a car to stop it</p>
+  </section>
+
+  <section id="fleet">
+    <span class="tag">The fleet</span>
+    <h2 class="split" style="margin-top:22px">Pick your <span class="glow">drive.</span></h2>
+    <p class="hint">Click a car to book it</p>
+  </section>
+
+  <section id="how">
+    <div class="sticky">
+      <span class="tag">How it works</span>
+      <h2 class="split blurout" style="margin:22px auto 0">Book in three <span class="glow">taps.</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step fade"><small>Choose</small><h3>Pick a car and dates</h3><p>Live availability, the full price shown before you pay.</p></div>
+      <div class="step fade"><small>Deliver</small><h3>We bring it to you</h3><p>Home, hotel or airport, with a full tank or a full battery.</p></div>
+      <div class="step fade"><small>Drive</small><h3>Return it anywhere</h3><p>Leave it at any of our points in the city, at any hour.</p></div>
+    </div>
+  </section>
+
+  <section id="rates">
+    <span class="tag">Rates</span>
+    <h2 class="split" style="margin-top:22px">Simple <span class="glow">daily</span> prices.</h2>
+    <div class="rates">
+      <div class="rate fade"><h3>Electric</h3><b>€69<small> / day</small></b><p>300 km range, home charger included.</p></div>
+      <div class="rate fade"><h3>City</h3><b>€49<small> / day</small></b><p>Easy to park, unlimited kilometres.</p></div>
+      <div class="rate fade hot"><h3>SUV</h3><b>€89<small> / day</small></b><p>Seven seats, roof box on request.</p></div>
+      <div class="rate fade"><h3>Sport</h3><b>€149<small> / day</small></b><p>Coupés and convertibles, 25+ drivers.</p></div>
+    </div>
+    <p class="note">Sample prices for this demo template.</p>
+  </section>
+
+  <section id="book">
+    <div class="bookwrap">
+      <div>
+        <span class="tag">Book</span>
+        <h2 class="split" style="margin-top:22px">Keys in <span class="glow">30 minutes.</span></h2>
+        <p class="lead" style="margin-left:0">Tell us where and when. You get a confirmation with the exact price straight away.</p>
+        <div class="contact"><span>hello@novaradrive.example</span><span>+00 000 000 000</span><span>Open every day, 7am to 11pm</span></div>
+      </div>
+      <form id="bf" novalidate>
+        <label class="full">Pick-up address<input id="bWhere" type="text" placeholder="Hotel, address or airport" autocomplete="street-address"></label>
+        <label>From<input id="bFrom" type="date"></label>
+        <label>To<input id="bTo" type="date"></label>
+        <label>Category<select id="bCat"><option>Electric</option><option>City</option><option>SUV</option><option>Sport</option></select></label>
+        <label>Email<input id="bEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+        <button class="btn main" type="submit">Check availability</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><span>Novara Drive is a fictional company for this demo template.</span><span>Rendered live with Three.js and GSAP.</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+{
+const gsap = window.gsap, ST = window.ScrollTrigger;
+gsap.registerPlugin(ST);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = matchMedia('(max-width: 860px)').matches;
+const Q = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---------- the fleet: replace a poster by a photo by putting cars/01.jpg ... cars/12.jpg next to this file ---------- */
+const CARS = [
+  { name: 'Vanta GT', cat: 'Sport', day: 149, type: 'coupe', paint: '#c7cdd6', light: '#8fd0ff' },
+  { name: 'Solace EV', cat: 'Electric', day: 69, type: 'hatch', paint: '#e9e6df', light: '#b9f0ff' },
+  { name: 'Ridge 7', cat: 'SUV', day: 89, type: 'suv', paint: '#2b3440', light: '#ffb070' },
+  { name: 'Lumen S', cat: 'City', day: 49, type: 'hatch', paint: '#d0452f', light: '#ffd0a0' },
+  { name: 'Aero Spyder', cat: 'Sport', day: 169, type: 'cabrio', paint: '#1d2a44', light: '#8fd0ff' },
+  { name: 'Halden X', cat: 'SUV', day: 99, type: 'suv', paint: '#d9d4c7', light: '#ffe2b0' },
+  { name: 'Mistral', cat: 'Sport', day: 139, type: 'coupe', paint: '#9b1c22', light: '#ff9b7a' },
+  { name: 'Orbit EV', cat: 'Electric', day: 79, type: 'sedan', paint: '#3c4a3f', light: '#b8ffd8' },
+  { name: 'Sierra', cat: 'SUV', day: 95, type: 'suv', paint: '#6d6a63', light: '#ffc98f' },
+  { name: 'Nova', cat: 'City', day: 45, type: 'hatch', paint: '#2f6fb0', light: '#a9d8ff' },
+  { name: 'Cirro', cat: 'Sport', day: 159, type: 'cabrio', paint: '#e6e1d5', light: '#ffd7a0' },
+  { name: 'Atlas E', cat: 'Electric', day: 85, type: 'sedan', paint: '#15171b', light: '#8fd0ff' }
+];
+const N = CARS.length;
+
+/* ---------- text ---------- */
+for (const el of Q('.split')) el.innerHTML = `<span class="line"><span>${el.innerHTML}</span></span>`;
+
+/* ---------- smooth scroll ---------- */
+let lenis = null;
+if (!reduce && window.Lenis) {
+  lenis = new window.Lenis({ duration: 1.25, smoothWheel: true });
+  lenis.on('scroll', ST.update);
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+const goTo = t => lenis ? lenis.scrollTo(t, { duration: 2 }) : document.querySelector(t).scrollIntoView();
+for (const a of Q('a[href^="#"]')) a.addEventListener('click', e => { e.preventDefault(); goTo(a.getAttribute('href')); });
+
+/* ---------- cursor ---------- */
+const cur = document.getElementById('cur');
+if (!matchMedia('(pointer: coarse)').matches) {
+  const cx = gsap.quickTo(cur, 'x', { duration: .35, ease: 'power3' }), cy = gsap.quickTo(cur, 'y', { duration: .35, ease: 'power3' });
+  addEventListener('pointermove', e => { cx(e.clientX); cy(e.clientY); });
+  for (const a of Q('a,button,input,select')) { a.addEventListener('pointerenter', () => cur.classList.add('on')); a.addEventListener('pointerleave', () => cur.classList.remove('on')); }
+}
+
+/* ---------- booking form (demo) ---------- */
+{
+  const f = document.getElementById('bf'), m = document.getElementById('msg');
+  const p = n => String(n).padStart(2, '0'), d = new Date(), today = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  f.bFrom.min = today; f.bTo.min = today;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const a = f.bFrom.value, b = f.bTo.value;
+    if (!f.bWhere.value.trim() || !a || !b || !f.bEmail.value || !f.bEmail.checkValidity()) { m.textContent = 'Please add an address, your dates and a valid email.'; return; }
+    if (b <= a) { m.textContent = 'The return date must be after the pick-up date.'; return; }
+    const days = Math.round((new Date(b) - new Date(a)) / 864e5), rate = { Electric: 69, City: 49, SUV: 89, Sport: 149 }[f.bCat.value];
+    m.textContent = `Demo only: ${f.bCat.value}, ${days} day${days > 1 ? 's' : ''}, about €${days * rate}. Connect this form to your booking tool.`;
+  });
+}
+
+/* ---------- poster painter: a stylised side view of each car ---------- */
+const TYPES = {
+  coupe:  { dh: .30, rs: .30, rh: .44, re: .55, hh: .27 },
+  sedan:  { dh: .33, rs: .27, rh: .48, re: .60, hh: .31 },
+  hatch:  { dh: .37, rs: .16, rh: .52, re: .58, hh: .34 },
+  suv:    { dh: .41, rs: .16, rh: .60, re: .62, hh: .41 },
+  cabrio: { dh: .30, rs: .44, rh: .37, re: .52, hh: .27, open: true }
+};
+function poster(car, i) {
+  const W = 1024, H = 640, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), T = TYPES[car.type];
+  // studio backdrop
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0d0f14'); gr.addColorStop(.62, '#151922'); gr.addColorStop(.63, '#0b0c10'); gr.addColorStop(1, '#050608');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createRadialGradient(W * .55, H * .45, 10, W * .55, H * .45, W * .6); gr.addColorStop(0, car.light + '55'); gr.addColorStop(1, 'transparent');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, H * .625, W, 2);
+  const L = W * .74, x0 = W * .13, G = H * .63, X = u => x0 + u * L, Y = v => G - v * L;
+  const body = flip => {
+    const Yf = v => flip ? G + v * L : Y(v);
+    g.beginPath();
+    g.moveTo(X(0), Yf(.12)); g.lineTo(X(0), Yf(T.dh - .05)); g.quadraticCurveTo(X(.005), Yf(T.dh), X(.06), Yf(T.dh));
+    g.lineTo(X(T.rs - .07), Yf(T.dh + .015));
+    if (T.open) { g.lineTo(X(T.re - .04), Yf(T.hh + .02)); g.lineTo(X(T.re), Yf(T.rh)); g.lineTo(X(T.re + .03), Yf(T.hh + .02)); }
+    else { g.quadraticCurveTo(X(T.rs - .02), Yf(T.rh), X(T.rs + .06), Yf(T.rh)); g.lineTo(X(T.re - .04), Yf(T.rh)); g.quadraticCurveTo(X(T.re + .02), Yf(T.rh - .01), X(T.re + .15), Yf(T.hh + .015)); }
+    g.lineTo(X(.93), Yf(T.hh - .01)); g.quadraticCurveTo(X(1), Yf(T.hh - .02), X(1), Yf(.22)); g.lineTo(X(1), Yf(.12));
+    g.lineTo(X(.89), Yf(.12)); g.arc(X(.78), Yf(.12), .11 * L, 0, Math.PI, !flip); g.lineTo(X(.33), Yf(.12));
+    g.arc(X(.22), Yf(.12), .11 * L, 0, Math.PI, !flip); g.closePath();
+  };
+  // shadow
+  gr = g.createRadialGradient(X(.5), G, 5, X(.5), G, L * .6); gr.addColorStop(0, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.scale(1, .12); g.fillStyle = gr; g.beginPath(); g.arc(X(.5), G / .12, L * .6, 0, 7); g.fill(); g.restore();
+  // reflection
+  g.save(); g.globalAlpha = .18; body(true); g.fillStyle = car.paint; g.fill(); g.restore();
+  gr = g.createLinearGradient(0, G, 0, H); gr.addColorStop(0, 'rgba(5,6,8,.2)'); gr.addColorStop(.5, 'rgba(5,6,8,1)'); g.fillStyle = gr; g.fillRect(0, G + 1, W, H - G);
+  // body paint with studio light
+  body(false);
+  gr = g.createLinearGradient(0, Y(T.rh), 0, Y(.1));
+  const pc = new THREE.Color(car.paint), hi = pc.clone().lerp(new THREE.Color('#ffffff'), .45).getStyle(), lo = pc.clone().multiplyScalar(.35).getStyle();
+  gr.addColorStop(0, hi); gr.addColorStop(.45, car.paint); gr.addColorStop(.55, lo); gr.addColorStop(1, pc.clone().multiplyScalar(.6).getStyle());
+  g.fillStyle = gr; g.fill();
+  // glass
+  g.beginPath();
+  if (T.open) { g.moveTo(X(T.re - .035), Y(T.hh + .03)); g.lineTo(X(T.re - .005), Y(T.rh - .01)); g.lineTo(X(T.re + .015), Y(T.hh + .03)); }
+  else { g.moveTo(X(T.rs - .045), Y(T.dh + .03)); g.quadraticCurveTo(X(T.rs - .005), Y(T.rh - .03), X(T.rs + .06), Y(T.rh - .025)); g.lineTo(X(T.re - .04), Y(T.rh - .025)); g.quadraticCurveTo(X(T.re), Y(T.rh - .03), X(T.re + .12), Y(T.hh + .035)); }
+  g.closePath(); gr = g.createLinearGradient(X(T.rs), 0, X(T.re), 0); gr.addColorStop(0, '#0a0d12'); gr.addColorStop(.6, '#1b2533'); gr.addColorStop(1, '#0a0d12'); g.fillStyle = gr; g.fill();
+  // shoulder highlight
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(.03), Y(T.dh - .07)); g.lineTo(X(.95), Y(T.hh - .07)); g.stroke();
+  // lights
+  const glow = (x, y, col, r) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, 'transparent'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  glow(X(.985), Y(T.hh - .05), 'rgba(230,245,255,.95)', 60); glow(X(.012), Y(T.dh - .07), 'rgba(255,40,30,.9)', 40);
+  // wheels
+  for (const u of [.22, .78]) {
+    g.fillStyle = '#08090b'; g.beginPath(); g.arc(X(u), Y(.12), .098 * L, 0, 7); g.fill();
+    gr = g.createRadialGradient(X(u) - 8, Y(.12) - 8, 2, X(u), Y(.12), .065 * L); gr.addColorStop(0, '#d9dde3'); gr.addColorStop(1, '#3a3f47');
+    g.fillStyle = gr; g.beginPath(); g.arc(X(u), Y(.12), .062 * L, 0, 7); g.fill();
+    g.strokeStyle = '#0c0d10'; g.lineWidth = 5; for (let k = 0; k < 5; k++) { const a = k * 1.2566 + i; g.beginPath(); g.moveTo(X(u), Y(.12)); g.lineTo(X(u) + Math.cos(a) * .058 * L, Y(.12) + Math.sin(a) * .058 * L); g.stroke(); }
+    g.fillStyle = '#16181c'; g.beginPath(); g.arc(X(u), Y(.12), .014 * L, 0, 7); g.fill();
+  }
+  labels(g, car, W, H);
+  return c;
+}
+function labels(g, car, W, H) {
+  g.textAlign = 'left';
+  g.fillStyle = '#f2f4f7'; g.font = '700 54px Archivo, system-ui, sans-serif'; g.fillText(car.name, 46, 84);
+  g.fillStyle = 'rgba(242,244,247,.6)'; g.font = '500 24px "JetBrains Mono", monospace'; g.fillText(car.cat.toUpperCase(), 48, 124);
+  g.textAlign = 'right'; g.fillStyle = '#f2f4f7'; g.font = '700 44px Archivo, system-ui, sans-serif'; g.fillText(`€${car.day}`, W - 46, H - 52);
+  g.fillStyle = 'rgba(242,244,247,.6)'; g.font = '500 20px "JetBrains Mono", monospace'; g.fillText('PER DAY', W - 48, H - 24);
+}
+// a real photo, cover-fitted, with the same labels on top
+function photoCard(img, car) {
+  const W = 1024, H = 640, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+  g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, 'rgba(7,8,11,.72)'); gr.addColorStop(.3, 'rgba(7,8,11,0)'); gr.addColorStop(.72, 'rgba(7,8,11,0)'); gr.addColorStop(1, 'rgba(7,8,11,.78)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  labels(g, car, W, H);
+  return c;
+}
+
+/* ---------- three.js ---------- */
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { document.documentElement.classList.add('no-gl'); }
+
+const S = { phi: 0, spin: 0, streak: 0 };   // phi: 0 spiral, 1 grid, 2 sphere, 3 warp
+let W = null;
+
+async function build() {
+  try { await Promise.all([document.fonts.load('700 54px Archivo'), document.fonts.load('500 24px "JetBrains Mono"')]); } catch (e) {}
+  const dpr = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
+  renderer.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(mobile ? 52 : 36, innerWidth / innerHeight, .1, 200);
+  camera.position.set(0, 0, 10);
+
+  const vs = `uniform float uBend;varying vec2 vUv;void main(){vUv=uv;vec3 p=position;p.z-=uBend*p.x*p.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
+  const fs = `uniform sampler2D map;uniform float uOpacity,uHover,uBack,uDim;varying vec2 vUv;
+    float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+    void main(){vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
+      vec2 p=(vUv-.5)*vec2(1.6,1.);float d=rbox(p,vec2(.8,.5),.05);
+      float a=1.-smoothstep(-.002,.003,d);if(a<.01)discard;
+      vec3 c=mix(texture2D(map,uv).rgb,texture2D(map,uv,3.5).rgb*.32,uDim);
+      float rim=smoothstep(-.02,0.,d);
+      c=c*(1.+uHover*.18)+rim*vec3(.56,.82,1.)*(.35+uHover*.9);
+      if(!gl_FrontFacing)c*=.45;
+      gl_FragColor=vec4(c,a*uOpacity);
+      #include <colorspace_fragment>
+    }`;
+  const geo = new THREE.PlaneGeometry(1.6, 1, 24, 1);
+  const cards = CARS.map((car, i) => {
+    const tex = new THREE.CanvasTexture(poster(car, i)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const mat = new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
+      uniforms: { map: { value: tex }, uOpacity: { value: 1 }, uHover: { value: 0 }, uBend: { value: 0 }, uBack: { value: 0 }, uDim: { value: 0 } } });
+    const m = new THREE.Mesh(geo, mat); m.userData = { i, car, hover: 0, dim: 0, fz: 0, u: i / N, rnd: Math.random() };
+    scene.add(m);
+    const img = new Image(); img.decoding = 'async';
+    img.onload = () => { tex.image = photoCard(img, car); tex.needsUpdate = true; };
+    img.src = `cars/${String(i + 1).padStart(2, '0')}.jpg`;
+    return m;
+  });
+  // light streaks
+  const SN = mobile ? 260 : 600, sp = new Float32Array(SN * 6), sd = [];
+  for (let i = 0; i < SN; i++) sd.push({ x: (Math.random() - .5) * 30, y: (Math.random() - .5) * 18, z: -60 + Math.random() * 70, v: 8 + Math.random() * 22 });
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const cols = new Float32Array(SN * 6);
+  for (let i = 0; i < SN; i++) { const w = Math.random() < .2 ? [1, .8, .55] : [.6, .82, 1]; cols.set([...w, 0, 0, 0], i * 6); }
+  sg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  const sm = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const streaks = new THREE.LineSegments(sg, sm); scene.add(streaks);
+
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(dpr); composer.setSize(innerWidth, innerHeight);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(mobile ? .5 : 1), .45, .5, .72);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const film = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `uniform sampler2D tDiffuse;uniform float uTime;varying vec2 vUv;
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      void main(){vec2 d=vUv-.5;vec3 c=texture2D(tDiffuse,vUv).rgb;c*=1.-smoothstep(.15,.75,dot(d,d)*1.8)*.8;c+=(h(vUv*vec2(1731.,977.)+fract(uTime)*91.)-.5)*.035;gl_FragColor=vec4(c,1.);}`
+  });
+  composer.addPass(film);
+
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); });
+  return { scene, camera, composer, cards, streaks, sd, sp, sg, sm, bloom, film };
+}
+
+/* ---------- layouts ---------- */
+let RIB = null;
+const tmpV = new THREE.Vector3();
+function ribbon() {
+  if (RIB) return RIB;
+  const pts = mobile
+    ? [[-4.8, -8, 3], [-2.8, -3.9, 1.6], [-1, -2.3, .4], [.8, -3.4, -1.2], [2.6, -3.9, -2.6], [3.5, -.8, -4.2], [3, 3.4, -6], [1.7, 7.8, -8]]
+    : [[-10, -5.6, 3.2], [-6.6, -1.2, 1.8], [-3.2, .9, .6], [.4, .1, -.8], [3.6, -1.6, -2.4], [6.6, -.9, -4], [7.8, 2.4, -5.8], [6.6, 6.2, -7.6], [4.8, 9.4, -9]];
+  RIB = { curve: new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal'), s0: mobile ? 1.3 : 2.25, s1: mobile ? .42 : .6 };
+  return RIB;
+}
+const v3 = () => new THREE.Vector3(), qt = () => new THREE.Quaternion();
+const tmpO = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+function layout(kind, i, t, out) {             // out: {p, q, s}
+  const cam = W.camera, vh = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 10, vw = vh * cam.aspect;
+  out.o = 1;
+  if (kind > 0 && i >= N) { layout(kind, i % N, t, out); out.o = 0; return out; }
+  if (kind === 0) {                             // ribbon: wide at the bottom left, a wave across, a thin curl up at the right
+    const R = ribbon(), u = W.cards[i].userData.u;
+    R.curve.getPointAt(u, out.p);
+    const tg = R.curve.getTangentAt(u, tmpV);
+    tmpO.position.copy(out.p); tmpO.lookAt(out.p.x * .15, out.p.y * .15, 10);
+    tmpO.rotateZ(THREE.MathUtils.clamp(Math.atan2(tg.y, tg.x), -1.2, 1.2) * .55);
+    tmpO.rotateY(-.35 * (1 - u));
+    out.q.copy(tmpO.quaternion);
+    out.s = R.s0 + (R.s1 - R.s0) * Math.pow(u, .8);
+    out.o = THREE.MathUtils.smoothstep(u, 0, .03) * (1 - THREE.MathUtils.smoothstep(u, .95, 1));
+  } else if (kind === 1) {                      // fleet grid under the heading
+    const cols = mobile ? 2 : 4, rows = Math.ceil(N / cols), gap = mobile ? .1 : .16;
+    const wA = vw * .9, hA = vh * (mobile ? .7 : .64), yTop = vh / 2 - vh * (mobile ? .26 : .32);
+    const cw = Math.min((wA - gap * (cols - 1)) / cols, (hA - gap * (rows - 1)) / rows * 1.6), sc = cw / 1.6, ch = sc;
+    const c = i % cols, r = Math.floor(i / cols);
+    out.p.set((c - (cols - 1) / 2) * (cw + gap), yTop - ch / 2 - r * (ch + gap), 0);
+    out.q.identity(); out.s = sc;
+  } else if (kind === 2) {                      // sphere around the title
+    const R = mobile ? 2.6 : 3.4, k = i + .5, ph = Math.acos(1 - 2 * k / N), th = Math.PI * (1 + Math.sqrt(5)) * k + t * .15 + S.spin * .5;
+    out.p.set(R * Math.cos(th) * Math.sin(ph), R * Math.cos(ph) * .85 + (mobile ? .6 : .3), R * Math.sin(th) * Math.sin(ph) - 1);
+    tmpO.position.copy(out.p); tmpO.lookAt(out.p.x * 2, (out.p.y - .3) * 2 + .3, (out.p.z + 1) * 2 - 1); out.q.copy(tmpO.quaternion);
+    out.s = .72;
+  } else {                                      // warp: cards fly past the camera
+    const m = W.cards[i].userData;
+    out.p.set((m.rnd - .5) * 9 + Math.sign(m.rnd - .5) * 2, ((i % 4) - 1.5) * 1.6, 14 + m.rnd * 6);
+    out.q.identity(); out.s = 1.1;
+  }
+  return out;
+}
+const A = { p: v3(), q: qt(), s: 1, o: 1 }, B = { p: v3(), q: qt(), s: 1, o: 1 };
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+/* ---------- scroll choreography ---------- */
+function choreograph() {
+  const seg = (trig, from, to, start = 'top bottom', end = 'top top') =>
+    gsap.fromTo(S, { phi: from }, { phi: to, ease: 'none', immediateRender: false, scrollTrigger: { trigger: trig, start, end, scrub: 1 } });
+  seg('#fleet', 0, 1, 'top bottom', 'top 10%');
+  seg('#how', 1, 2, 'top bottom', 'top 20%');
+  seg('#book', 2, 3, 'top bottom', 'top 30%');
+  ST.create({ trigger: 'main', start: 'top top', end: 'bottom bottom', onUpdate: s => { S.spin = s.progress * Math.PI * 5; } });
+  gsap.fromTo(S, { streak: 0 }, { streak: 1, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '#book', start: 'top 80%', end: 'top 10%', scrub: true } });
+}
+if (!reduce) {
+  for (const h of Q('section:not(#hero) .split')) gsap.from(h.querySelector('.line>span'), { yPercent: 110, duration: 1.2, ease: 'expo.out', onComplete: () => h.querySelector('.line').classList.add('open'), scrollTrigger: { trigger: h, start: 'top 88%' } });
+  for (const f of Q('section:not(#hero) .fade')) gsap.from(f, { y: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: f, start: 'top 92%' } });
+  for (const g of Q('.rates')) gsap.from(g.children, { y: 70, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .1, scrollTrigger: { trigger: g, start: 'top 85%' } });
+  for (const b of Q('.blurout')) gsap.to(b, { filter: 'blur(14px)', opacity: .25, scale: .94, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 85%', end: 'top 35%', scrub: true } });
+}
+
+/* ---------- hover and click on cards ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(9, 9);
+let hovered = null;
+addEventListener('pointermove', e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+addEventListener('click', e => {
+  if (!hovered || e.target.closest('a,button,input,select,label')) return;
+  document.getElementById('bCat').value = hovered.userData.car.cat;
+  document.getElementById('msg').textContent = `${hovered.userData.car.name} selected.`;
+  goTo('#book');
+});
+const P = { x: 0, y: 0 };
+addEventListener('pointermove', e => { P.x = e.clientX / innerWidth - .5; P.y = e.clientY / innerHeight - .5; });
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(), heroTitle = document.querySelector('#hero h1');
+let lastSpin = 0, vel = 0, introT = reduce ? 1 : 0, lastHov = false;
+function frame() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  const flow = dt * .01 + (S.spin - lastSpin) * .07;   // how far the ribbon moves this frame
+  vel += ((S.spin - lastSpin) / Math.max(dt, .001) - vel) * .1; lastSpin = S.spin;
+  const cam = W.camera;
+  cam.position.x += (P.x * .6 - cam.position.x) * .05; cam.position.y += (-P.y * .4 - cam.position.y) * .05; cam.lookAt(0, 0, 0);
+
+  const ph = Math.min(Math.max(S.phi, 0), 3), k = Math.min(Math.floor(ph), 2), f = ph - k;
+  ray.setFromCamera(mouse, cam);
+  const hits = ph < .2 || (ph > .85 && ph < 1.15) ? ray.intersectObjects(W.cards.slice(0, N).filter(c => c.visible)) : [];
+  hovered = hits.length ? hits[0].object : null;
+  if (!!hovered !== lastHov) { lastHov = !!hovered; document.getElementById('cur').classList.toggle('on', lastHov); }
+
+  const hr = heroTitle.getBoundingClientRect();
+  const rx0 = hr.left / innerWidth * 2 - 1, rx1 = hr.right / innerWidth * 2 - 1, ry0 = 1 - hr.bottom / innerHeight * 2, ry1 = 1 - hr.top / innerHeight * 2;
+  for (const m of W.cards) {
+    const i = m.userData.i, ix = (i % N) / N, st = Math.min(Math.max(f * 1.5 - ix * .5, 0), 1), e = ease(st);
+    // on the ribbon, a hovered car stops and comes forward; the others keep flowing
+    const ud = m.userData;
+    ud.fz += ((m === hovered && k === 0 ? 1 : 0) - ud.fz) * .12;
+    ud.u = (((ud.u + flow * (1 - ud.fz)) % 1) + 1) % 1;
+    layout(k, i, t, A); layout(k + 1, i, t, B);
+    m.position.lerpVectors(A.p, B.p, e);
+    m.quaternion.slerpQuaternions(A.q, B.q, e);
+    m.userData.hover += ((m === hovered ? 1 : 0) - m.userData.hover) * .15;
+    const intro = ease(Math.min(Math.max(introT * 1.6 - (i / W.cards.length) * .6, 0), 1));
+    m.scale.setScalar((A.s + (B.s - A.s) * e) * (1 + m.userData.hover * .06) * (.4 + .6 * intro));
+    m.position.y -= (1 - intro) * 3;
+    if (ud.fz > .001) {
+      const z = ud.fz * (1 - e);
+      tmpO.position.copy(m.position); tmpO.lookAt(cam.position); m.quaternion.slerp(tmpO.quaternion, z);
+      tmpV.subVectors(cam.position, m.position).normalize(); m.position.addScaledVector(tmpV, 2.4 * z);
+      m.scale.multiplyScalar(1 + .25 * z);
+    }
+    m.renderOrder = ud.fz > .5 ? 10 : 0;
+    const u = m.material.uniforms;
+    u.uHover.value = m.userData.hover;
+    // cards that pass behind the headline go dark and soft, so the words stay readable
+    tmpV.copy(m.position).project(cam);
+    const ox = Math.max(rx0 - tmpV.x, tmpV.x - rx1, 0), oy = Math.max(ry0 - tmpV.y, tmpV.y - ry1, 0);
+    const behind = (1 - THREE.MathUtils.smoothstep(Math.hypot(ox, oy), 0, .18)) * (k === 0 ? 1 - e : 0);
+    m.userData.dim += (behind * (1 - ud.fz) - m.userData.dim) * .08; u.uDim.value = m.userData.dim;
+    u.uBend.value = THREE.MathUtils.clamp(vel * .02, -.12, .12) * (k === 1 && f < .05 ? 0 : 1) * (1 - ud.fz);
+    const zc = m.position.z; u.uOpacity.value = (A.o + (B.o - A.o) * e) * intro * (1 - THREE.MathUtils.smoothstep(zc, 7.5, 9.5));
+    m.visible = u.uOpacity.value > .003;
+  }
+  // streaks
+  const sp = W.sp, sm = W.sm; sm.opacity = S.streak * .9;
+  if (S.streak > .01) {
+    const speed = .4 + S.streak * 1.6;
+    W.sd.forEach((s, i) => {
+      s.z += s.v * dt * speed; if (s.z > 10) { s.z = -60; s.x = (Math.random() - .5) * 30; s.y = (Math.random() - .5) * 18; }
+      const len = s.v * .08 * speed;
+      sp[i * 6] = s.x; sp[i * 6 + 1] = s.y; sp[i * 6 + 2] = s.z; sp[i * 6 + 3] = s.x; sp[i * 6 + 4] = s.y; sp[i * 6 + 5] = s.z - len;
+    });
+    W.sg.attributes.position.needsUpdate = true;
+  }
+  W.film.uniforms.uTime.value = t;
+  W.composer.render(dt);
+  requestAnimationFrame(frame);
+}
+
+function intro() {
+  if (reduce) return;
+  gsap.from('#hero .line>span', { yPercent: 110, duration: 1.4, ease: 'expo.out', delay: .2, onComplete: () => Q('#hero .line').forEach(l => l.classList.add('open')) });
+  gsap.from('#hero .tag, #hero .fade, #hero .corner, nav', { y: 24, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .08, delay: .4 });
+  gsap.to({ v: 0 }, { v: 1, duration: 2.6, ease: 'power2.out', onUpdate() { introT = this.targets()[0].v; } });
+}
+
+if (renderer) build().then(w => { W = w; if (!reduce) choreograph(); else S.phi = 1; intro(); requestAnimationFrame(frame); });
+else intro();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
